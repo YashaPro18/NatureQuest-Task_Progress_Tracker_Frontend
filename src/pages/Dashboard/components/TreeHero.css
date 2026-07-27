@@ -143,3 +143,18 @@
   .tree-hero-image { width: 140px; }
   .tree-hero-stat-value { font-size: 20px; }
 }
+
+/* ════════════════════════════════════════════════════
+   Bulletproof fallback: if backdrop-filter is unsupported, stripped,
+   or disabled (older browsers, Data Saver / Lite mode, some in-app
+   WebViews), this card must still show as a visibly translucent
+   panel, never fully invisible.
+   ════════════════════════════════════════════════════ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+.tree-hero-card {
+  background-color: rgba(20, 34, 24, 0.62);
+}
+.tree-hero-level-badge {
+  background-color: rgba(20, 34, 24, 0.62);
+}
+}

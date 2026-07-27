@@ -1,8 +1,89 @@
-/* src/index.css – Global styles, fonts, and base */
+/* src/index.css – Global styles, fonts, design tokens, and base */
 
 /* ─── SINGLE SOURCE FOR FONTS ─── */
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
 
+/* ════════════════════════════════════════════════════
+   DESIGN TOKENS
+   These used to live in a separate styles/tokens.css,
+   loaded via a separate styles/glass.css import in
+   main.jsx. That extra file + extra import was a real
+   point of failure: any component using var(--glass-bg)
+   silently rendered with NO background at all if that
+   second import didn't fire correctly. Moving the tokens
+   here removes that failure mode entirely — this file is
+   already guaranteed to load, first, on every page, with
+   no additional wiring required.
+   ════════════════════════════════════════════════════ */
+:root {
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'Syne', sans-serif;
+
+  --glass-bg: rgba(255, 255, 255, 0.13);
+  --glass-blur: blur(20px) saturate(1.8);
+  --glass-border-top: 1px solid rgba(255, 255, 255, 0.45);
+  --glass-border-left: 1px solid rgba(255, 255, 255, 0.3);
+  --glass-border-right: 1px solid rgba(255, 255, 255, 0.15);
+  --glass-border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  --glass-radius: 32px;
+  --glass-radius-sm: 24px;
+  --glass-shadow: 0 2px 0 rgba(255, 255, 255, 0.22) inset, 0 20px 60px rgba(0, 0, 0, 0.18);
+
+  --skeleton-base: rgba(255, 255, 255, 0.08);
+  --skeleton-highlight: rgba(255, 255, 255, 0.18);
+
+  --accent-green-deep: #16a34a;
+  --accent-green: #22c55e;
+  --accent-green-light: #4ade80;
+
+  --theme-forest-dark: linear-gradient(160deg, #0d1a12, #1a2e1f);
+  --theme-sunrise: linear-gradient(160deg, #2d1b0e, #6b3f1f);
+  --theme-ocean-blue: linear-gradient(160deg, #0c1e2e, #1a3a5c);
+}
+
+/* Lighter blur on mobile — cheaper for mobile GPUs, and heavy blur was
+   part of what pushed mobile browsers toward dropping the effect. */
+@media (max-width: 768px) {
+  :root {
+    --glass-blur: blur(14px) saturate(1.6);
+    --glass-radius: 24px;
+    --glass-radius-sm: 18px;
+  }
+}
+
+/* Shared glass utility — apply alongside a component's own class if you
+   want a card to use the token system without redeclaring it, e.g.
+   <div className="some-card glass-card">. Existing component CSS files
+   (TreeHero.css, StatCard.css, etc.) already reference these variables
+   directly, so this class is optional, not required. */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: var(--glass-border-top);
+  border-left: var(--glass-border-left);
+  border-right: var(--glass-border-right);
+  border-bottom: var(--glass-border-bottom);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card--sm {
+  border-radius: var(--glass-radius-sm);
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-highlight) 50%, var(--skeleton-base) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.8s infinite;
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── Base ─── */
 * {
   margin: 0;
   padding: 0;
@@ -12,28 +93,20 @@
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body);
   color: white;
   background: #0d1a12;
-  /* was url('/src/assets/background.png') — an absolute /src path only
-     resolves on Vite's dev server; it 404s after `vite build` since /src
-     doesn't exist in the production output. Relative path lets Vite
-     rewrite it correctly at build time. */
   background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('./assets/background.png');
   background-size: cover;
   background-position: center;
-  /* background-attachment:fixed removed — see MainLayout.css for why:
-     it breaks backdrop-filter on iOS Safari, which is what was making
-     glass cards render opaque on mobile. */
   min-height: 100vh;
 }
 
-/* Heading font utility */
 .heading-font {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-display);
 }
 
-/* ─── LOADING SPINNER ─── */
+/* ─── Loading spinner ─── */
 .loading-screen {
   display: flex;
   flex-direction: column;
@@ -50,7 +123,19 @@ body {
   to   { transform: rotate(360deg); }
 }
 .loading-screen p {
-  color: rgba(255,255,255,0.5);
-  font-family: 'DM Sans', sans-serif;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-body);
   margin-top: 12px;
+}
+
+/* ════════════════════════════════════════════════════
+   Bulletproof fallback: if backdrop-filter is unsupported, stripped,
+   or disabled (older browsers, Data Saver / Lite mode, some in-app
+   WebViews), this card must still show as a visibly translucent
+   panel, never fully invisible.
+   ════════════════════════════════════════════════════ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+.glass-card {
+  background-color: rgba(20, 34, 24, 0.62);
+}
 }

@@ -141,3 +141,15 @@
   .task-list-title { font-size: 18px; }
   .task-list-empty { padding: 32px 16px; }
 }
+
+/* ════════════════════════════════════════════════════
+   Bulletproof fallback: if backdrop-filter is unsupported, stripped,
+   or disabled (older browsers, Data Saver / Lite mode, some in-app
+   WebViews), this card must still show as a visibly translucent
+   panel, never fully invisible.
+   ════════════════════════════════════════════════════ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+.task-list-section {
+  background-color: rgba(20, 34, 24, 0.62);
+}
+}

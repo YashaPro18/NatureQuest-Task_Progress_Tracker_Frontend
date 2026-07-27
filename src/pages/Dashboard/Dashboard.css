@@ -77,7 +77,7 @@
 .quick-action-plant-bg {
   position: absolute;
   right: -120px;
-  bottom: -34px;
+  bottom: -35px;
   width: 500px;
   opacity: 0.95;
   pointer-events: none;
@@ -383,12 +383,12 @@
      illustration behind short text on a 380px screen reads as clutter,
      not atmosphere. */
   .quick-action-plant-bg {
-    width: 100px;
-    right: 50%;
+    width: 300px;
+    right: 20%;
     transform: translateX(50%);
-    bottom: 60px;
+    bottom: -8px;
     opacity: 0.7;
-  }
+  } 
   .dashboard-quick-action:hover .quick-action-plant-bg {
     transform: translateX(50%) scale(1.05);
   }
@@ -403,3 +403,15 @@
   .skeleton-circle { width: 76px; height: 76px; }
   .skeleton-line-lg { width: 140px; height: 22px; }
 }
+
+/* ════════════════════════════════════════════════════
+   Bulletproof fallback: if backdrop-filter is unsupported, stripped,
+   or disabled (older browsers, Data Saver / Lite mode, some in-app
+   WebViews), this card must still show as a visibly translucent
+   panel, never fully invisible.
+   ════════════════════════════════════════════════════ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+.dashboard-quick-action, .skeleton-hero-card, .skeleton-stat-card, .skeleton-quick-action, .skeleton-tasks-card, .dashboard-fetch-error, .dashboard-hero .tree-hero-card, .dashboard-stats .stat-card-glass, .dashboard-tasks-section .task-list-section {
+  background-color: rgba(20, 34, 24, 0.62);
+}
+} 

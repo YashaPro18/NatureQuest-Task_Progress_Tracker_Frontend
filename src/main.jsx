@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./index.css";
-import "./styles/glass.css"; // shared design tokens + .glass-card utility — was built but never imported
+import "./index.css"; // design tokens + glass utility now live here directly
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext";
 

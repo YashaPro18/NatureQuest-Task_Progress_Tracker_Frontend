@@ -273,3 +273,15 @@
     width: 140px;
   }
 }
+
+/* ════════════════════════════════════════════════════
+   Bulletproof fallback: if backdrop-filter is unsupported, stripped,
+   or disabled (older browsers, Data Saver / Lite mode, some in-app
+   WebViews), this card must still show as a visibly translucent
+   panel, never fully invisible.
+   ════════════════════════════════════════════════════ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+.day-summary-hero {
+  background-color: rgba(20, 34, 24, 0.62);
+}
+}

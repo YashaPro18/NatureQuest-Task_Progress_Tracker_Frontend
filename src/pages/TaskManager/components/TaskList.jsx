@@ -25,7 +25,7 @@ function TaskList({ tasks, onToggleComplete, onDelete, onEdit }) {
         <TaskItem
           key={task._id}          // 👈 Using _id from MongoDB
           task={task}
-          onToggleComplete={onToggleComplete}
+          // onToggleComplete={onToggleComplete}
           onDelete={onDelete}
           onEdit={onEdit}
           style={{ animationDelay: `${index * 0.04}s` }}
