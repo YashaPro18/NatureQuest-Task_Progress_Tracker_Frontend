@@ -22,10 +22,10 @@
   white-space: nowrap;
 }
 
-.social-buttons {
+/* .social-buttons {
   display: flex;
   gap: 12px;
-}
+} */
 
 .social-btn {
   flex: 1;

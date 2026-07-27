@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
               perfectDays: data.perfectDays || 0,
               longestStreak: data.longestStreak || 0,
               totalXp: data.totalXp || data.xp || 0,
-              lastResetDate: data.lastResetDate || null, // 👈 ADD THIS
+              lastResetDate: data.lastResetDate || null,
               treeStage: getStageByXp(data.xp || 0).name,
             };
             setUser(userData);
@@ -89,7 +89,7 @@ export function AuthProvider({ children }) {
       perfectDays: data.perfectDays || 0,
       longestStreak: data.longestStreak || 0,
       totalXp: data.totalXp || data.xp || 0,
-      lastResetDate: data.lastResetDate || null, // 👈 ADD THIS
+      lastResetDate: data.lastResetDate || null,
       treeStage: getStageByXp(data.xp || 0).name,
     };
 
@@ -126,7 +126,7 @@ export function AuthProvider({ children }) {
       perfectDays: data.perfectDays || 0,
       longestStreak: data.longestStreak || 0,
       totalXp: data.totalXp || data.xp || 0,
-      lastResetDate: data.lastResetDate || null, // 👈 ADD THIS
+      lastResetDate: data.lastResetDate || null,
       treeStage: getStageByXp(data.xp || 0).name,
     };
 
@@ -157,6 +157,28 @@ export function AuthProvider({ children }) {
     localStorage.setItem('authUser', JSON.stringify(updatedUser));
   };
 
+  // ─── SET AUTH DATA (for social login) ───
+  const setAuthData = (data) => {
+    const userData = {
+      id: data._id,
+      name: data.name,
+      email: data.email,
+      level: data.level || 1,
+      xp: data.xp || 0,
+      streak: data.streak || 0,
+      totalTasks: data.totalTasks || 0,
+      perfectDays: data.perfectDays || 0,
+      longestStreak: data.longestStreak || 0,
+      totalXp: data.totalXp || data.xp || 0,
+      lastResetDate: data.lastResetDate || null,
+      treeStage: getStageByXp(data.xp || 0).name,
+    };
+    setUser(userData);
+    setToken(data.token);
+    localStorage.setItem('authToken', data.token);
+    localStorage.setItem('authUser', JSON.stringify(userData));
+  };
+
   const value = {
     user,
     token,
@@ -165,6 +187,7 @@ export function AuthProvider({ children }) {
     register,
     logout,
     updateUser,
+    setAuthData, // 👈 new method
     isAuthenticated: !!user,
   };
 
