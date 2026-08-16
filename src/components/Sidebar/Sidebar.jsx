@@ -44,7 +44,7 @@ function Sidebar({ expanded, setExpanded }) {
             <NavLink
               key={to}
               to={to}
-              end={to === "/"}
+              end  // <── added "end" to prevent partial matching
               className={({ isActive }) =>
                 `menu-item${isActive ? " active" : ""}`
               }

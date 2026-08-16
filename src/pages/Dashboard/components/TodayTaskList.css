@@ -2,8 +2,8 @@
 
 .task-list-section {
   background: rgba(255, 255, 255, 0.13) !important;
-  backdrop-filter: blur(20px) saturate(1.8) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.8) !important;
+  backdrop-filter: blur(20px) saturate(2) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(2) !important;
   border-radius: 32px !important;
   padding: 28px !important;
   border-top: 1px solid rgba(255, 255, 255, 0.45) !important;

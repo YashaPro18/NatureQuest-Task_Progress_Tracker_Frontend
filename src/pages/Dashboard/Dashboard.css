@@ -48,8 +48,8 @@
 .dashboard-stats .stat-card-glass,
 .dashboard-tasks-section .task-list-section {
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: blur(24px) saturate(2);
+  -webkit-backdrop-filter: blur(24px) saturate(2);
   border-top: var(--glass-border-top);
   border-left: var(--glass-border-left);
   border-right: var(--glass-border-right);
@@ -192,7 +192,7 @@
 .animate-slide-left {
   animation: slideInLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes slideInLeft {
+/* @keyframes slideInLeft {
   from { opacity: 0; transform: translateX(-40px); }
   to { opacity: 1; transform: translateX(0); }
 }
@@ -202,7 +202,7 @@
 @keyframes slideInRight {
   from { opacity: 0; transform: translateX(40px); }
   to { opacity: 1; transform: translateX(0); }
-}
+} */
 .animate-fade-up {
   animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
@@ -402,15 +402,15 @@
   .skeleton-hero-visual { height: 110px; }
   .skeleton-circle { width: 76px; height: 76px; }
   .skeleton-line-lg { width: 140px; height: 22px; }
-}
-
+} 
+ 
 /* ════════════════════════════════════════════════════
    Bulletproof fallback: if backdrop-filter is unsupported, stripped,
    or disabled (older browsers, Data Saver / Lite mode, some in-app
    WebViews), this card must still show as a visibly translucent
    panel, never fully invisible.
    ════════════════════════════════════════════════════ */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+@supports not ((backdrop-filter: blur(24px) saturate(2)) or (-webkit-backdrop-filter: blur(24px) saturate(2))) {
 .dashboard-quick-action, .skeleton-hero-card, .skeleton-stat-card, .skeleton-quick-action, .skeleton-tasks-card, .dashboard-fetch-error, .dashboard-hero .tree-hero-card, .dashboard-stats .stat-card-glass, .dashboard-tasks-section .task-list-section {
   background-color: rgba(20, 34, 24, 0.62);
 }

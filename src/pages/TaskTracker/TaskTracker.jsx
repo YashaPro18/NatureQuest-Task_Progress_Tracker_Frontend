@@ -8,11 +8,12 @@ import ToastMessage from "../TaskManager/components/ToastMessage";
 import "./TaskTracker.css";
 import API_URL from "../../config/api";
 
-
 const STAGE_LABELS = [
   "Seedling","Sprout","Sapling","Young Tree","Growing",
   "Maturing","Established","Flourishing","Thriving","Ancient",
 ];
+
+const AI_REQUEST_TIMEOUT_MS = 20000;
 
 function getMotivation(rate) {
   if (rate === 0)   return "Ready to grow today?";
@@ -25,12 +26,16 @@ function getMotivation(rate) {
 
 function TaskTracker() {
   const navigate = useNavigate();
-  const { token, updateUser } = useAuth();
+  const { token, user, updateUser } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [toast, setToast] = useState(null);
-  const [confirmData, setConfirmData] = useState(null); // { taskId, action }
+  const [confirmData, setConfirmData] = useState(null);
+
+  const [isAIPlanning, setIsAIPlanning] = useState(false);
+  const [aiPlan, setAiPlan] = useState(null);
+  const [aiError, setAiError] = useState(false);
 
   // ─── Toast helper ───
   const showToast = (message, type = 'success') => {
@@ -69,6 +74,88 @@ function TaskTracker() {
   const stage = progress === 0 ? 0 : Math.min(9, Math.ceil(progress / 10) - 1);
   const stageLabel = STAGE_LABELS[stage];
 
+  const handleAIPlan = async () => {
+    if (!user) {
+      showToast("User information is not available", "error");
+      return;
+    }
+
+    if (tasks.length === 0) {
+      showToast(
+        "Add some tasks before asking AI to plan your day",
+        "info"
+      );
+      return;
+    }
+
+    setIsAIPlanning(true);
+    setAiPlan(null);
+    setAiError(false);
+
+    // Guard against a hung request instead of spinning forever.
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), AI_REQUEST_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(`${API_URL}/ai/chat`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          action: "plan_day",
+          message: "What should I focus on today?",
+          user: {
+            name: user.name,
+            level: user.level,
+            xp: user.xp,
+            streak: user.streak,
+            treeStage: user.treeStage,
+            totalXp: user.totalXp,
+            perfectDays: user.perfectDays,
+            longestStreak: user.longestStreak,
+          },
+          tasks: tasks.map((task) => ({
+            title: task.title,
+            difficulty: task.difficulty,
+            xp: task.xp,
+            completed: task.completed,
+          })),
+          today: {
+            totalTasks,
+            completedTasks: completedCount,
+            remainingTasks: activeCount,
+            completionRate,
+          },
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "AI request failed");
+      }
+
+      setAiPlan(data.response);
+
+    } catch (error) {
+      const timedOut = error.name === "AbortError";
+      console.error("AI Plan Error:", error);
+      setAiError(true);
+      showToast(
+        timedOut
+          ? "The AI is taking too long to respond."
+          : "Unable to generate your AI growth plan",
+        "error"
+      );
+    } finally {
+      clearTimeout(timeoutId);
+      setIsAIPlanning(false);
+    }
+  };
+
   const filteredTasks = tasks.filter(task => {
     if (filter === "active") return !task.completed;
     if (filter === "completed") return task.completed;
@@ -90,10 +177,8 @@ function TaskTracker() {
 
       const data = await response.json();
 
-      // Update task in local state
       setTasks(tasks.map(t => t._id === taskId ? data.task : t));
 
-      // Update user stats
       if (data.user) {
         updateUser(data.user);
       }
@@ -152,6 +237,19 @@ function TaskTracker() {
             <h1 className="tt-title">Today's Growth</h1>
           </div>
           <div className="tt-header-right">
+            <button
+              className="tt-ai-btn"
+              onClick={handleAIPlan}
+              disabled={isAIPlanning}
+              aria-busy={isAIPlanning}
+            >
+              <span className="tt-ai-icon">✨</span>
+              {isAIPlanning
+                ? "Creating Plan..."
+                : aiError
+                  ? "Retry AI Plan"
+                  : "AI Plan My Day"}
+            </button>
             <button className="tt-manage-btn" onClick={() => navigate("/tasks/manage")}>
               <svg viewBox="0 0 20 20" fill="none" width="16" height="16">
                 <path d="M3 10h14M3 5h14M3 15h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -271,6 +369,102 @@ function TaskTracker() {
               <button className="tt-confirm-btn cancel" onClick={cancelToggleComplete}>Cancel</button>
               <button className="tt-confirm-btn confirm" onClick={confirmToggleComplete}>
                 {confirmData.action === 'complete' ? 'Yes, Complete' : 'Yes, Uncomplete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── AI GROWTH PLAN MODAL ─── */}
+      {aiPlan && (
+        <div
+          className="tt-ai-overlay"
+          onClick={() => setAiPlan(null)}
+        >
+          <div
+            className="tt-ai-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header — matches main panel header style */}
+            <div className="tt-ai-modal-header">
+              <div>
+                <span className="tt-ai-eyebrow">
+                  ✨ AI Growth Coach
+                </span>
+                <h2 className="tt-ai-title">
+                  Your Growth Plan
+                </h2>
+              </div>
+              <button
+                className="tt-ai-close"
+                onClick={() => setAiPlan(null)}
+                aria-label="Close AI plan"
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Body — scrollable content */}
+            <div className="tt-ai-body">
+              {/* Overview — matches progress-label style */}
+              <p className="tt-ai-overview">
+                {aiPlan.overview?.trim() ||
+                  `You have ${activeCount} task${activeCount === 1 ? "" : "s"} remaining with a ${completionRate}% completion rate today.`}
+              </p>
+
+              {/* Plan list */}
+              <div className="tt-ai-plan-list">
+                {aiPlan.plan?.map((item, index) => (
+                  <div
+                    className="tt-ai-plan-card"
+                    key={`${item.task}-${index}`}
+                  >
+                    <div className="tt-ai-plan-number">
+                      {index + 1}
+                    </div>
+                    <div className="tt-ai-plan-content">
+                      <div className="tt-ai-plan-top">
+                        <h3>{item.task}</h3>
+                        <span className="tt-ai-xp">+{item.xp} XP</span>
+                      </div>
+                      <div className="tt-ai-plan-meta">
+                        <span data-difficulty={item.difficulty?.toLowerCase()}>{item.difficulty}</span>
+                        <span>⏱ {item.estimatedTime}</span>
+                      </div>
+                      <p className="tt-ai-plan-reason">
+                        {item.reason}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Focus banner — matches all-done banner style.
+                  The backend now fills this in server-side too, but a UI
+                  component shouldn't assume an external API always returns
+                  a well-formed field, so it's guarded here as well. */}
+              <div className="tt-ai-focus">
+                <span className="tt-ai-focus-icon">🌱</span>
+                <div>
+                  <strong>Recommended Focus</strong>
+                  <p>
+                    {aiPlan.recommendedFocus?.trim() ||
+                      (aiPlan.plan?.[0]?.task
+                        ? `Start with "${aiPlan.plan[0].task}" — it's the highest-impact task left on your list today.`
+                        : "Pick one task and get it done — momentum matters more than volume today.")}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer — matches main panel footer style */}
+            <div className="tt-ai-footer">
+              <span>🌱 Personalized using your current tasks and progress</span>
+              <button
+                className="tt-ai-done-btn"
+                onClick={() => setAiPlan(null)}
+              >
+                Got it
               </button>
             </div>
           </div>
