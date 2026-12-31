@@ -32,11 +32,11 @@ function Navbar({ onMenuClick }) {
 
       <div className="navbar-left">
         <div className="project-badge">
-          <span className="badge-initials">TG</span>
+          <span className="badge-initials">NQ</span>
           <div className="badge-pulse" />
         </div>
         <div className="project-info">
-          <h2 className="project-title">Environmental Growth</h2>
+          <h2 className="project-title">NatureQuest</h2>
           <p className="project-subtitle">
             <span className="status-dot" />
             Impact Dashboard
